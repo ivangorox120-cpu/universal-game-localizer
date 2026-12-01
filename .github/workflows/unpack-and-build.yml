@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unpack ZIP
-        run: ZIP_FILE=$(ls -1 *.zip 2>/dev/null \vert{} head -n 1); if [ -n "$ZIP_FILE" ]; then unzip -o "$ZIP_FILE"; fi
+        run: for f in *.zip; do unzip -o "$f"; done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -23,4 +23,8 @@ jobs:
       - name: Build Signed Release APK
         run: keytool -genkeypair -keystore "$RUNNER_TEMP/r.jks" -alias ugl -keyalg RSA -keysize 2048 -validity 3650 -storepass uglpass -keypass uglpass -dname "CN=UGL,O=UGL,C=US" && UGL_KEYSTORE_PATH="$RUNNER_TEMP/r.jks" UGL_KEYSTORE_PASS="uglpass" UGL_KEY_ALIAS="ugl" UGL_KEY_PASS="uglpass" gradle :app:assembleRelease --stacktrace
       - name: Collect APKs
-        run: mkdir -p dist && cp
+        run: mkdir -p dist && cp app/build/outputs/apk/debug/app-debug.apk dist/UniversalGameLocalizer-debug.apk && cp app/build/outputs/apk/release/app-release.apk dist/UniversalGameLocalizer-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UniversalGameLocalizer-APKs
+          path: dist/*.apk
